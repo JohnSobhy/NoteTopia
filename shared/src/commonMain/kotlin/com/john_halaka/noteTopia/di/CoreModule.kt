@@ -15,6 +15,3 @@ val coreModule: Module = module {
  */
 
 
-val appModule = module {
-    includes(coreModule, dataModule, platformModule)
-}

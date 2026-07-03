@@ -7,11 +7,11 @@ import co.touchlab.kermit.Logger
  * underlying [Logger] here in one place if the logging stack ever changes.
  */
 object AppLogger {
-    fun d(message: String) {
-        Logger.d { message }
+    fun d(tag: String = "", message: String) {
+        Logger.d(tag) { message }
     }
 
-    fun e(message: String, throwable: Throwable? = null) {
-        Logger.e(throwable) { message }
+    fun e(tage: String = "", message: String, throwable: Throwable? = null) {
+        Logger.e(throwable, tage) { message }
     }
 }
