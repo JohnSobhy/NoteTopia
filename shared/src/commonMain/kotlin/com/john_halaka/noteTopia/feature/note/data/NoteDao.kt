@@ -10,17 +10,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface NoteDao {
-    @Query("SELECT * FROM note WHERE isDeleted = 0 ORDER BY isPinned DESC")
-    fun getNotes(): Flow<List<Note>>
-
-    @Query("SELECT * FROM note WHERE isFavourite = 1 and isDeleted = 0 ORDER BY isPinned DESC")
-    fun getFavouriteNotes(): Flow<List<Note>>
-
-    @Query("SELECT * FROM note WHERE isDeleted = 1")
-    fun getDeletedNotes(): Flow<List<Note>>
-
-    @Query("SELECT * FROM note WHERE isLocked = 1 and isDeleted = 0 ORDER BY isPinned DESC")
-    fun getLockedNotes(): Flow<List<Note>>
+    @Query("SELECT * FROM note")
+    fun getAllNotes(): Flow<List<Note>>
 
     @Query("SELECT * FROM note WHERE id = :id")
     suspend fun getNoteById(id: Int): Note?

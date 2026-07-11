@@ -1,16 +1,18 @@
 package com.john_halaka.noteTopia.feature.note.presentation.notes
 
-import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.john_halaka.noteTopia.core.presentation.UiText
 import com.john_halaka.noteTopia.feature.note.data.preferences.PreferencesRepository
 import com.john_halaka.noteTopia.feature.note.domain.model.Note
 import com.john_halaka.noteTopia.feature.note.domain.repository.NoteRepository
 import com.john_halaka.noteTopia.feature.note.domain.util.NoteOrder
+import com.john_halaka.noteTopia.feature.note.domain.util.OrderType
+import com.john_halaka.noteTopia.feature.note.domain.util.ViewType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -47,27 +49,40 @@ class NotesViewModelTest {
     }
 
     @Test
-    fun init_loads_all_four_lists_and_clears_loading() = runTest {
+    fun init_loads_master_list_clears_loading_and_derives_views() = runTest {
         val repo = FakeNoteRepository(
-            active = listOf(note(1, isPinned = true), note(2)),
-            favourites = listOf(note(3, isFavourite = true)),
-            locked = listOf(note(4, isLocked = true)),
-            deleted = listOf(note(5, isDeleted = true)),
+            listOf(
+                note(1, isPinned = true),
+                note(2, isFavourite = true),
+                note(3, isLocked = true),
+                note(4, isDeleted = true),
+                note(5, isFavourite = true, isDeleted = true), // deleted-fav: should be in trash only
+            ),
         )
         val vm = NotesViewModel(repo, FakePreferencesRepository())
 
         val loaded = vm.state.value
         assertFalse(loaded.isLoading)
-        assertEquals(2, loaded.notes.size)
-        assertEquals(1, loaded.favouriteNotes.size)
-        assertEquals(1, loaded.lockedNotes.size)
-        assertEquals(1, loaded.deletedNotes.size)
+        assertEquals(5, loaded.notes.size)
+
+        vm.activeNotes.test {
+            assertEquals(3, awaitItem().size)
+        }
+        vm.favouriteNotes.test {
+            assertEquals(1, awaitItem().size)
+        }
+        vm.lockedNotes.test {
+            assertEquals(1, awaitItem().size)
+        }
+        vm.deletedNotes.test {
+            assertEquals(2, awaitItem().size)
+        }
     }
 
     @Test
-    fun pinned_notes_are_partitioned_to_front() = runTest {
+    fun pinned_notes_are_partitioned_to_front_in_active_view() = runTest {
         val repo = FakeNoteRepository(
-            active = listOf(
+            listOf(
                 note(1, title = "zeta", isPinned = false),
                 note(2, title = "alpha", isPinned = true),
                 note(3, title = "beta", isPinned = false),
@@ -75,13 +90,14 @@ class NotesViewModelTest {
         )
         val vm = NotesViewModel(repo, FakePreferencesRepository())
 
-        val loaded = vm.state.value
-        assertEquals("alpha", loaded.notes[0].title) // pinned first
+        vm.activeNotes.test {
+            assertEquals("alpha", awaitItem()[0].title)
+        }
     }
 
     @Test
     fun favorite_toggle_emits_correct_snackbar_and_persists() = runTest {
-        val repo = FakeNoteRepository(active = listOf(note(1, isFavourite = false)))
+        val repo = FakeNoteRepository(listOf(note(1, isFavourite = false)))
         val vm = NotesViewModel(repo, FakePreferencesRepository())
 
         vm.events.test {
@@ -96,7 +112,7 @@ class NotesViewModelTest {
 
     @Test
     fun favorite_toggle_off_emits_removed_snackbar() = runTest {
-        val repo = FakeNoteRepository(active = listOf(note(1, isFavourite = true)))
+        val repo = FakeNoteRepository(listOf(note(1, isFavourite = true)))
         val vm = NotesViewModel(repo, FakePreferencesRepository())
 
         vm.events.test {
@@ -111,7 +127,7 @@ class NotesViewModelTest {
 
     @Test
     fun pin_toggle_emits_pinned_then_unpinned() = runTest {
-        val repo = FakeNoteRepository(active = listOf(note(1, isPinned = false)))
+        val repo = FakeNoteRepository(listOf(note(1, isPinned = false)))
         val vm = NotesViewModel(repo, FakePreferencesRepository())
 
         vm.events.test {
@@ -129,7 +145,7 @@ class NotesViewModelTest {
 
     @Test
     fun trash_toggle_emits_snackbar() = runTest {
-        val repo = FakeNoteRepository(active = listOf(note(1, isDeleted = false)))
+        val repo = FakeNoteRepository(listOf(note(1, isDeleted = false)))
         val vm = NotesViewModel(repo, FakePreferencesRepository())
 
         vm.events.test {
@@ -143,11 +159,11 @@ class NotesViewModelTest {
 
     @Test
     fun delete_permanently_then_undo_restores() = runTest {
-        val repo = FakeNoteRepository(deleted = listOf(note(7, title = "trash-me")))
+        val repo = FakeNoteRepository(listOf(note(7, title = "trash-me", isDeleted = true)))
         val vm = NotesViewModel(repo, FakePreferencesRepository())
 
         vm.events.test {
-            vm.onAction(NotesAction.OnDeletePermanently(note(7, title = "trash-me")))
+            vm.onAction(NotesAction.OnDeletePermanently(note(7, title = "trash-me", isDeleted = true)))
             val removed = assertIs<NotesEvent.ShowSnackbar>(awaitItem())
             val removedMsg = assertIs<UiText.StringResource>(removed.message)
             assertEquals(Res.string.note_removed, removedMsg.resource)
@@ -163,7 +179,7 @@ class NotesViewModelTest {
     @Test
     fun click_on_locked_note_requests_biometric_unlock() = runTest {
         val vm = NotesViewModel(
-            FakeNoteRepository(active = listOf(note(9, isLocked = true))),
+            FakeNoteRepository(listOf(note(9, isLocked = true))),
             FakePreferencesRepository(),
         )
 
@@ -178,7 +194,7 @@ class NotesViewModelTest {
     @Test
     fun click_on_unlocked_note_navigates_to_detail() = runTest {
         val vm = NotesViewModel(
-            FakeNoteRepository(active = listOf(note(10, color = 0xFF00FF))),
+            FakeNoteRepository(listOf(note(10, color = 0xFF00FF))),
             FakePreferencesRepository(),
         )
 
@@ -194,7 +210,7 @@ class NotesViewModelTest {
     @Test
     fun biometric_success_then_navigates() = runTest {
         val vm = NotesViewModel(
-            FakeNoteRepository(active = listOf(note(11, isLocked = true, color = 123))),
+            FakeNoteRepository(listOf(note(11, isLocked = true, color = 123))),
             FakePreferencesRepository(),
         )
 
@@ -227,10 +243,31 @@ class NotesViewModelTest {
         assertFalse(vm.state.value.isOrderSectionVisible)
     }
 
+    @Test
+    fun order_change_re_sorts_active_view_and_re_emits() = runTest {
+        val repo = FakeNoteRepository(
+            listOf(
+                note(1, title = "zeta", timestamp = 3L),
+                note(2, title = "alpha", timestamp = 1L),
+                note(3, title = "mi", timestamp = 2L),
+            ),
+        )
+        // Prefs default = Date/Descending → newest first → zeta, mi, alpha
+        val prefs = FakePreferencesRepository()
+        val vm = NotesViewModel(repo, prefs)
+
+        vm.activeNotes.test {
+            assertEquals(listOf("zeta", "mi", "alpha"), awaitItem().map { it.title })
+            vm.onAction(NotesAction.OnOrderChange(NoteOrder.Title(OrderType.Ascending)))
+            assertEquals(listOf("alpha", "mi", "zeta"), awaitItem().map { it.title })
+        }
+    }
+
     private fun note(
         id: Int,
         title: String = "title",
         color: Int = 0,
+        timestamp: Long = 0L,
         isPinned: Boolean = false,
         isFavourite: Boolean = false,
         isLocked: Boolean = false,
@@ -239,7 +276,7 @@ class NotesViewModelTest {
         id = id,
         title = title,
         content = "content",
-        timestamp = 0L,
+        timestamp = timestamp,
         color = color,
         isPinned = isPinned,
         isFavourite = isFavourite,
@@ -249,33 +286,23 @@ class NotesViewModelTest {
 }
 
 private class FakeNoteRepository(
-    active: List<Note> = emptyList(),
-    favourites: List<Note> = emptyList(),
-    locked: List<Note> = emptyList(),
-    deleted: List<Note> = emptyList(),
+    notes: List<Note> = emptyList(),
 ) : NoteRepository {
-    private val activeFlow = MutableStateFlow(active)
-    private val favFlow = MutableStateFlow(favourites)
-    private val lockedFlow = MutableStateFlow(locked)
-    private val deletedFlow = MutableStateFlow(deleted)
+    private val notesFlow = MutableStateFlow(notes)
 
     var lastUpdateIsFavoriteValue: Boolean? = null
         private set
     var lastInsertedNote: Note? = null
         private set
 
-    override fun getNotes(): Flow<List<Note>> = activeFlow.asStateFlow()
-    override fun getFavouriteNotes(): Flow<List<Note>> = favFlow.asStateFlow()
-    override fun getLockedNotes(): Flow<List<Note>> = lockedFlow.asStateFlow()
-    override fun getDeletedNotes(): Flow<List<Note>> = deletedFlow.asStateFlow()
-
-    override suspend fun getNoteById(id: Int): Note? = activeFlow.value.firstOrNull { it.id == id }
+    override fun getAllNotes(): Flow<List<Note>> = notesFlow.asStateFlow()
+    override suspend fun getNoteById(id: Int): Note? = notesFlow.value.firstOrNull { it.id == id }
     override suspend fun insertNote(note: Note) {
         lastInsertedNote = note
-        activeFlow.value = activeFlow.value + note
+        notesFlow.value = notesFlow.value + note
     }
     override suspend fun deleteNote(note: Note) {
-        deletedFlow.value = deletedFlow.value.filterNot { it.id == note.id }
+        notesFlow.value = notesFlow.value.filterNot { it.id == note.id }
     }
     override suspend fun updateNote(noteId: Int, isFavourite: Boolean) {
         lastUpdateIsFavoriteValue = isFavourite
@@ -293,12 +320,12 @@ private class FakePreferencesRepository(
         private set
 
     override val noteOrder: Flow<NoteOrder> = orderFlow.asStateFlow()
-    override val viewType: Flow<com.john_halaka.noteTopia.feature.note.domain.util.ViewType>
-        get() = kotlinx.coroutines.flow.flowOf(com.john_halaka.noteTopia.feature.note.domain.util.ViewType.GRID)
+    override val viewType: Flow<ViewType>
+        get() = flowOf(ViewType.GRID)
 
     override suspend fun setNoteOrder(order: NoteOrder) {
         lastSetOrder = order
         orderFlow.value = order
     }
-    override suspend fun setViewType(type: com.john_halaka.noteTopia.feature.note.domain.util.ViewType) {}
+    override suspend fun setViewType(type: ViewType) {}
 }

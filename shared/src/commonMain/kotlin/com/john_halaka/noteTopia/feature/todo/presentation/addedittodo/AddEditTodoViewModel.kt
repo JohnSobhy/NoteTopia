@@ -4,10 +4,13 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import co.touchlab.kermit.Logger
 import com.john_halaka.noteTopia.core.presentation.UiText
+import com.john_halaka.noteTopia.core.util.AppLogger
 import com.john_halaka.noteTopia.feature.todo.domain.model.Todo
 import com.john_halaka.noteTopia.feature.todo.domain.repository.TodoRepository
+import com.john_halaka.noteTopia.navigation.AddEditTodoRoute
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,12 +36,9 @@ class AddEditTodoViewModel(
         bootstrapFromNavArgs()
     }
 
-    // TODO(Phase 8): switch to type-safe nav reading once AddEditTodoRoute exists:
-    //   val route = savedStateHandle.toRoute<AddEditTodoRoute>()
-    //   val todoIdArg = route.todoId?.takeIf { it != -1 }
-    // String-key read below is a temporary stand-in until navigation/ routes land.
     private fun bootstrapFromNavArgs() {
-        val todoIdArg = savedStateHandle.get<Int>(KEY_TODO_ID)?.takeIf { it != -1 }
+        val route = savedStateHandle.toRoute<AddEditTodoRoute>()
+        val todoIdArg = route.todoId.takeIf { it != -1 }
         _state.update { it.copy(todoId = todoIdArg, isLoading = todoIdArg != null) }
         if (todoIdArg != null) {
             loadExistingTodo(todoIdArg)
@@ -107,10 +107,6 @@ class AddEditTodoViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        Logger.d { "AddEditTodoViewModel cleared" }
-    }
-
-    companion object {
-        const val KEY_TODO_ID = "todoId"
+        AppLogger.d(message = "AddEditTodoViewModel cleared")
     }
 }

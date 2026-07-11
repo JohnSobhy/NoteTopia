@@ -13,7 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -196,10 +195,7 @@ internal class FakeNoteRepository : NoteRepository {
         active.value = listOf(note)
     }
 
-    override fun getNotes(): Flow<List<Note>> = active.asStateFlow()
-    override fun getFavouriteNotes(): Flow<List<Note>> = flowOf(emptyList())
-    override fun getLockedNotes(): Flow<List<Note>> = flowOf(emptyList())
-    override fun getDeletedNotes(): Flow<List<Note>> = flowOf(emptyList())
+    override fun getAllNotes(): Flow<List<Note>> = active.asStateFlow()
     override suspend fun getNoteById(id: Int): Note? = active.value.firstOrNull { it.id == id }
     override suspend fun insertNote(note: Note) {
         lastInsertedNote = note

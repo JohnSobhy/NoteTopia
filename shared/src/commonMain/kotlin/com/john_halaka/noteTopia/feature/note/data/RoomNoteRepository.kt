@@ -7,10 +7,7 @@ import kotlinx.coroutines.flow.Flow
 class RoomNoteRepository(
     private val dao: NoteDao,
 ) : NoteRepository {
-    override fun getNotes(): Flow<List<Note>> = dao.getNotes()
-    override fun getFavouriteNotes(): Flow<List<Note>> = dao.getFavouriteNotes()
-    override fun getLockedNotes(): Flow<List<Note>> = dao.getLockedNotes()
-    override fun getDeletedNotes(): Flow<List<Note>> = dao.getDeletedNotes()
+    override fun getAllNotes(): Flow<List<Note>> = dao.getAllNotes()
 
     override suspend fun getNoteById(id: Int): Note? = dao.getNoteById(id)
     override suspend fun insertNote(note: Note) = dao.insertNote(note)

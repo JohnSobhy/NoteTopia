@@ -9,9 +9,4 @@ val coreModule: Module = module {
     single<DispatchersProvider> { provideDispatchers() }
 }
 
-/**
- * All Koin modules assembled in one place. Platform entry points (:androidApp Application,
- * iOS MainViewController) call this from `startKoin { modules(appModules()) }` — see Phase 9.
- */
-
 

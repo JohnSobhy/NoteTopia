@@ -5,16 +5,19 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import co.touchlab.kermit.Logger
 import com.john_halaka.noteTopia.core.designsystem.defaultNoteColors
-import com.john_halaka.noteTopia.core.util.currentTimeMillis
 import com.john_halaka.noteTopia.core.presentation.UiText
+import com.john_halaka.noteTopia.core.util.AppLogger
+import com.john_halaka.noteTopia.core.util.nowLong
 import com.john_halaka.noteTopia.feature.note.domain.model.Note
 import com.john_halaka.noteTopia.feature.note.domain.repository.NoteRepository
 import com.john_halaka.noteTopia.feature.note.domain.validation.NoteValidator
 import com.john_halaka.noteTopia.feature.note.presentation.toUiText
 import com.john_halaka.noteTopia.feature.notecolor.domain.model.NoteColor
 import com.john_halaka.noteTopia.feature.notecolor.domain.repository.NoteColorRepository
+import com.john_halaka.noteTopia.navigation.AddEditNoteRoute
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +27,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import notetopia.shared.generated.resources.Res
 import notetopia.shared.generated.resources.couldn_t_save_note
+import notetopia.shared.generated.resources.note_moved_to_trash
 import notetopia.shared.generated.resources.note_saved
+import kotlin.time.Clock
 
 class AddEditNoteViewModel(
     private val noteRepository: NoteRepository,
@@ -44,14 +49,10 @@ class AddEditNoteViewModel(
         observeSavedColors()
     }
 
-    // TODO(Phase 8): switch to type-safe nav reading once AddEditNoteRoute exists:
-    //   val route = savedStateHandle.toRoute<AddEditNoteRoute>()
-    //   val noteIdArg = route.noteId?.takeIf { it != -1 }
-    //   val noteColorArg = route.noteColor
-    // String-key reads below are a temporary stand-in until navigation/ routes land.
     private fun bootstrapFromNavArgs() {
-        val noteIdArg = savedStateHandle.get<Int>(KEY_NOTE_ID)?.takeIf { it != -1 }
-        val noteColorArg = savedStateHandle.get<Int>(KEY_NOTE_COLOR)
+        val route = savedStateHandle.toRoute<AddEditNoteRoute>()
+        val noteIdArg = route.noteId.takeIf { it != -1 }
+        val noteColorArg = route.noteColor.takeIf { it != -1 }
 
         val initialColor = noteColorArg ?: defaultNoteColors.random().toArgb()
         _state.update {
@@ -170,7 +171,7 @@ class AddEditNoteViewModel(
             id = current.noteId,
             title = current.titleTextFieldState.text.toString(),
             content = current.contentTextFieldState.text.toString(),
-            timestamp = currentTimeMillis(),
+            timestamp = nowLong(),
             color = current.noteColor,
             isFavourite = current.isFavorite,
             isPinned = current.isPinned,
@@ -209,12 +210,22 @@ class AddEditNoteViewModel(
     }
 
     private fun deleteCurrentNote() {
-        val noteId = _state.value.noteId ?: run {
+        val current = _state.value
+        // Match legacy: an unsaved or empty note just navigates back without touching the DB.
+        if (current.noteId == null ||
+            current.titleTextFieldState.text.isBlank() ||
+            current.contentTextFieldState.text.isBlank()
+        ) {
             emitEvent(AddEditNoteEvent.NavigateBack)
             return
         }
         viewModelScope.launch {
-            noteRepository.moveNoteToTrash(noteId, isDeleted = true)
+            noteRepository.moveNoteToTrash(current.noteId, isDeleted = true)
+            emitEvent(
+                AddEditNoteEvent.ShowSnackbar(
+                    UiText.StringResource(Res.string.note_moved_to_trash),
+                ),
+            )
             emitEvent(AddEditNoteEvent.NavigateBack)
         }
     }
@@ -227,11 +238,6 @@ class AddEditNoteViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        Logger.d { "AddEditNoteViewModel cleared" }
-    }
-
-    companion object {
-        const val KEY_NOTE_ID = "noteId"
-        const val KEY_NOTE_COLOR = "noteColor"
+        AppLogger.d(message = "AddEditNoteViewModel cleared")
     }
 }

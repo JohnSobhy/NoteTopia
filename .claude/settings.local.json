@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__ide__getDiagnostics",
+      "WebSearch",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/jetbrains/compose/material/material-icons-core/1.11.1/\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/br/com/devsrsouzas/compose/icons/material-icons-extended/\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/com/composables/icons-material-icons-filled-cmp/\")",
+      "Bash(curl -sI \"https://repo1.maven.org/maven2/com/composables/icons-material-icons-filled-cmp/2.2.1/\")",
+      "Bash(curl -sI https://repo1.maven.org/maven2/com/composables/__TRACKED_VAR__/2.2.1/)",
+      "Bash(curl -s \"https://api.github.com/repos/composablehorizons/compose-icons/contents/sample/src/commonMain/kotlin\")",
+      "Bash(cd /tmp)",
+      "Bash(curl -sLO \"https://repo1.maven.org/maven2/com/composables/icons-material-icons-filled-cmp/2.2.1/icons-material-icons-filled-cmp-2.2.1.jar\")",
+      "Bash(unzip -l icons-material-icons-filled-cmp-2.2.1.jar)",
+      "Bash(curl -sLO \"https://repo1.maven.org/maven2/com/composables/icons-material-icons-filled-cmp/2.2.1/icons-material-icons-filled-cmp-2.2.1.module\")",
+      "Bash(python -c \"import json,sys; m=json.load\\(sys.stdin\\); print\\('displayName:', m.get\\('displayName'\\)\\); print\\('rootPackage or mainClass hints:'\\); print\\(json.dumps\\({k:v for k,v in m.items\\(\\) if k in ['variant','displayName']}, indent=2\\)[:2000]\\)\")",
+      "Bash(curl -sLO \"https://repo1.maven.org/maven2/com/composables/icons-material-icons-filled-android/2.2.1/icons-material-icons-filled-android-2.2.1.aar\")",
+      "Bash(unzip -o icons-material-icons-filled-android-2.2.1.aar -d filled-aar)",
+      "Bash(unzip -l filled-aar/classes.jar)",
+      "Bash(unzip -o filled-aar/classes.jar -d filled-classes)",
+      "Bash(file filled-aar/*.jar)",
+      "Bash(curl -sLO \"https://repo1.maven.org/maven2/com/composables/icons-material-icons-filled-android/2.2.1/icons-material-icons-filled-android-2.2.1-sources.jar\")",
+      "Bash(unzip -l *-sources.jar)",
+      "Bash(unzip -p icons-material-icons-filled-android-2.2.1-sources.jar)",
+      "Bash(unzip -p icons-material-icons-filled-cmp-2.2.1.jar commonMain/default/linkdata/package_com.composables.icons.materialicons.filled/0000_filled.knm)",
+      "Bash(curl -sL \"https://composables.com/icons/icon-libraries/material-icons/menu?v=filled\")",
+      "Bash(unzip -p icons-material-icons-filled-cmp-2.2.1.jar commonMain/default/manifest)",
+      "Bash(unzip -p icons-material-icons-filled-cmp-2.2.1.jar commonMain/default/linkdata/module)",
+      "Bash(awk '/linkdata/{print $4}')",
+      "Bash(curl -sLO \"https://repo1.maven.org/maven2/com/composables/icons-material-icons-outlined-cmp/2.2.1/icons-material-icons-outlined-cmp-2.2.1.jar\")",
+      "Bash(unzip -l icons-material-icons-outlined-cmp-2.2.1.jar)",
+      "Bash(awk '/package_com\\\\.composables/{print $4}')"
+    ]
+  }
+}

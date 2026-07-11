@@ -37,8 +37,8 @@ android {
         applicationId = "com.john_halaka.noteTopia"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 14
-        versionName = "2.2"
+       versionCode = libs.versions.app.version.code.get().toInt()
+        versionName = libs.versions.app.version.name.get()
     }
 
     signingConfigs {

@@ -33,7 +33,7 @@ class NoteDatabaseTest {
     fun insert_note_appears_in_active_list() = runTest {
         val dao = buildInMemory().noteDao
         dao.insertNote(Note(id = 1, title = "Groceries", content = "milk", timestamp = 1L, color = 0))
-        val notes = dao.getNotes().first()
+        val notes = dao.getAllNotes().first()
         assertEquals(1, notes.size)
         assertEquals("Groceries", notes.first().title)
     }
@@ -44,8 +44,9 @@ class NoteDatabaseTest {
         dao.insertNote(Note(id = 2, title = "t", content = "c", timestamp = 1L, color = 0))
         dao.updateIsDeleted(noteId = 2, isDeleted = true)
 
-        assertTrue(dao.getNotes().first().isEmpty())
-        assertEquals(1, dao.getDeletedNotes().first().size)
+        val all = dao.getAllNotes().first()
+        assertTrue(all.none { !it.isDeleted })
+        assertEquals(1, all.count { it.isDeleted })
     }
 
     @Test

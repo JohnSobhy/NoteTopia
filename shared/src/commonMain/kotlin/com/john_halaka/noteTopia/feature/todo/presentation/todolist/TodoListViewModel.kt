@@ -2,8 +2,8 @@ package com.john_halaka.noteTopia.feature.todo.presentation.todolist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import co.touchlab.kermit.Logger
 import com.john_halaka.noteTopia.core.presentation.UiText
+import com.john_halaka.noteTopia.core.util.AppLogger
 import com.john_halaka.noteTopia.feature.todo.domain.model.Todo
 import com.john_halaka.noteTopia.feature.todo.domain.repository.TodoRepository
 import kotlinx.coroutines.channels.Channel
@@ -49,6 +49,7 @@ class TodoListViewModel(
                 val todoId = action.todo.id ?: return
                 emitEvent(TodoListEvent.NavigateToEditTodo(todoId))
             }
+
             TodoListAction.OnAddTodoClick -> emitEvent(TodoListEvent.NavigateToAddTodo)
             is TodoListAction.OnDeleteTodoClick -> deleteTodo(action.todo)
             TodoListAction.OnUndoDeleteClick -> undoDelete()
@@ -91,6 +92,6 @@ class TodoListViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        Logger.d { "TodoListViewModel cleared" }
+        AppLogger.d(message = "TodoListViewModel cleared")
     }
 }

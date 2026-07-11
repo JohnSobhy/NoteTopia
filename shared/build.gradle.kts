@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.kotlin.serialization)
+
 }
 
 kotlin {
@@ -38,28 +40,32 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
-            implementation(libs.compose.uiToolingPreview)
-            implementation(libs.koin.android)
+            //    implementation(libs.compose.uiToolingPreview)
+            //   implementation(libs.koin.android)
             implementation(libs.androidx.security.crypto)
+            implementation(libs.androidx.biometric)
         }
         commonMain.dependencies {
-            implementation(libs.compose.runtime)
-            implementation(libs.compose.foundation)
-            implementation(libs.compose.material3)
-            implementation(libs.compose.ui)
+             implementation(libs.kotlin.stdlib)
+
+            implementation(libs.bundles.compose.ui)
+            implementation(libs.bundles.lifecycle)
+             implementation(libs.jetbrains.compose.navigation)
+            implementation(libs.composeIcons.materialIconsFilled)
+            implementation(libs.compose.material3.adaptive)
+
             implementation(libs.compose.components.resources)
-            implementation(libs.compose.uiToolingPreview)
-            implementation(libs.androidx.lifecycle.viewmodelCompose)
-            implementation(libs.androidx.lifecycle.runtimeCompose)
+
+
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.androidx.datastore.preferences)
-            implementation(libs.koin.core)
-            api(project.dependencies.platform(libs.koin.bom))
 
-            implementation(libs.koin.compose)
-            implementation(libs.koin.compose.viewmodel)
+            api(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.bundles.koin.common)
+
+
             implementation(libs.kermit)
         }
         commonTest.dependencies {
