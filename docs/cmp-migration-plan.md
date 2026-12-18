@@ -2,7 +2,7 @@
 
 ## Context
 
-**Goal:** Convert the legacy Android app (`f:\KMMprojects\android\NoteTopia`) into the Compose Multiplatform app (`f:\KMMprojects\NoteTopia`) so that the **Android build of the CMP project can be uploaded to Google Play as an in-place UPDATE** of the currently-published app — preserving the existing user base, their Room database, and their preferences. iOS is built alongside (full KMP). The app is **offline-only** (networking/Daily Quote feature removed).
+**Goal:** Convert the legacy Android app (`NoteTopia-Android-legacy`) into the Compose Multiplatform app (`NoteTopia`) so that the **Android build of the CMP project can be uploaded to Google Play as an in-place UPDATE** of the currently-published app — preserving the existing user base, their Room database, and their preferences. iOS is built alongside (full KMP). The app is **offline-only** (networking/Daily Quote feature removed).
 
 **Why migration, not a rewrite:** the legacy app is on an old toolchain (Gradle 8.13, Kotlin 2.0.20, Hilt, Retrofit). The CMP scaffold is already on Gradle 9.1.0 / Kotlin 2.4.0 / AGP 9.0.1 / CMP 1.11.1 and is 100% Compose — so the move is mostly mechanical (DI swap, expect/actual for platform bits) plus a couple of redesigns (biometric, color picker). The top priorities are: **(a) future-proof, ready for new library updates**, and **(b) the existing user DB keeps working**.
 

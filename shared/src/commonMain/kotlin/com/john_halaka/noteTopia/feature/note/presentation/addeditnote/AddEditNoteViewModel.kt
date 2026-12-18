@@ -5,7 +5,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import co.touchlab.kermit.Logger
 import com.john_halaka.noteTopia.core.designsystem.defaultNoteColors
 import com.john_halaka.noteTopia.core.presentation.UiText
@@ -50,9 +49,11 @@ class AddEditNoteViewModel(
     }
 
     private fun bootstrapFromNavArgs() {
-        val route = savedStateHandle.toRoute<AddEditNoteRoute>()
-        val noteIdArg = route.noteId.takeIf { it != -1 }
-        val noteColorArg = route.noteColor.takeIf { it != -1 }
+        // Read args by key instead of toRoute(): on Android, toRoute() decodes through android.os.Bundle,
+        // which is only a stub in JVM host tests. The keys come from AddEditNoteRoute's property names,
+        // so renaming a property updates them too.
+        val noteIdArg = savedStateHandle.get<Int>(AddEditNoteRoute::noteId.name)?.takeIf { it != -1 }
+        val noteColorArg = savedStateHandle.get<Int>(AddEditNoteRoute::noteColor.name)?.takeIf { it != -1 }
 
         val initialColor = noteColorArg ?: defaultNoteColors.random().toArgb()
         _state.update {
