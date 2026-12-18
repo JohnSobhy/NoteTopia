@@ -186,8 +186,9 @@ class NotesViewModelTest {
         vm.events.test {
             vm.onAction(NotesAction.OnNoteClick(note(9, isLocked = true)))
             val event = awaitItem()
-            assertIs<NotesEvent.RequestBiometricUnlock>(event)
+            assertIs<NotesEvent.RequestBiometric>(event)
             assertEquals(9, event.note.id)
+            assertEquals(BiometricIntent.ViewLockedNote, event.intent)
         }
     }
 
@@ -215,7 +216,7 @@ class NotesViewModelTest {
         )
 
         vm.events.test {
-            vm.onAction(NotesAction.OnBiometricUnlockSucceeded(note(11, isLocked = true, color = 123)))
+            vm.onAction(NotesAction.OnBiometricSuccess(note(11, isLocked = true, color = 123), BiometricIntent.ViewLockedNote))
             val event = awaitItem()
             assertIs<NotesEvent.NavigateToNoteDetail>(event)
             assertEquals(11, event.noteId)
